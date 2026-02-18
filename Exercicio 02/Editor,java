@@ -1,0 +1,66 @@
+// Editor.java
+public class Editor {
+    private String textoAtual;
+    private Pilha pilhaDesfazer;
+    private Pilha pilhaRefazer;
+
+    public Editor() {
+        this.textoAtual = "";
+        this.pilhaDesfazer = new Pilha();
+        this.pilhaRefazer = new Pilha();
+    }
+
+    public void inserir(String texto) {
+        this.textoAtual += texto;
+        pilhaDesfazer.push(new Operacao("INSERIR", texto));
+        pilhaRefazer = new Pilha();
+    }
+
+    public void remover(int n) {
+        if (n > textoAtual.length()) {
+            n = textoAtual.length();
+        }
+        String removido = textoAtual.substring(textoAtual.length() - n);
+        textoAtual = textoAtual.substring(0, textoAtual.length() - n);
+        pilhaDesfazer.push(new Operacao("REMOVER", removido));
+        pilhaRefazer = new Pilha();
+    }
+
+    public void desfazer() {
+        if (pilhaDesfazer.is_empty()) {
+            System.out.println("Nada para desfazer.");
+            return;
+        }
+
+        Operacao op = pilhaDesfazer.pop();
+        pilhaRefazer.push(op);
+
+        if (op.comando.equals("INSERIR")) {
+            int tamanho = op.texto.length();
+            textoAtual = textoAtual.substring(0, textoAtual.length() - tamanho);
+        } else if (op.comando.equals("REMOVER")) {
+            textoAtual += op.texto;
+        }
+    }
+
+    public void refazer() {
+        if (pilhaRefazer.is_empty()) {
+            System.out.println("Nada para refazer.");
+            return;
+        }
+
+        Operacao op = pilhaRefazer.pop();
+        pilhaDesfazer.push(op);
+
+        if (op.comando.equals("INSERIR")) {
+            textoAtual += op.texto;
+        } else if (op.comando.equals("REMOVER")) {
+            int tamanho = op.texto.length();
+            textoAtual = textoAtual.substring(0, textoAtual.length() - tamanho);
+        }
+    }
+
+    public void imprimir() {
+        System.out.println(">> " + textoAtual);
+    }
+}
